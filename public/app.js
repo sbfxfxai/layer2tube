@@ -19,11 +19,19 @@ let lastSearchData = null;
 let activeTab = 'premiere';
 
 async function loadSites() {
-  const res = await fetch('/api/sites');
-  const data = await res.json();
-  allSites = data.sites || [];
-  approvedIds = new Set(allSites.filter((s) => s.approved).map((s) => s.id));
-  renderSites();
+  try {
+    const res = await fetch('/api/sites');
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);
+    }
+    const data = await res.json();
+    allSites = data.sites || [];
+    approvedIds = new Set(allSites.filter((s) => s.approved).map((s) => s.id));
+    renderSites();
+  } catch (err) {
+    sitesGrid.innerHTML = `<p style="color:#ef4444">Failed to load sources: ${err.message}</p>`;
+  }
 }
 
 function renderSites() {
@@ -100,7 +108,13 @@ searchForm.addEventListener('submit', async (e) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ query, approvedIds: Array.from(approvedIds) }),
     });
-    const data = await res.json();
+    const text = await res.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      throw new Error(`Server returned non-JSON (${res.status}): ${text.slice(0, 140)}`);
+    }
     if (!res.ok) throw new Error(data.error || 'Search failed');
 
     lastSearchData = data;

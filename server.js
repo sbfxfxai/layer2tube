@@ -46,14 +46,18 @@ app.post('/api/search', async (req, res) => {
   }
 });
 
-const server = app.listen(PORT, () => {
-  console.log(`Premiere Video Aggregator running at http://localhost:${PORT}`);
-});
+if (!process.env.VERCEL) {
+  const server = app.listen(PORT, () => {
+    console.log(`Premiere Video Aggregator running at http://localhost:${PORT}`);
+  });
 
-async function shutdown() {
-  await closeBrowser();
-  server.close(() => process.exit(0));
+  async function shutdown() {
+    await closeBrowser();
+    server.close(() => process.exit(0));
+  }
+
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
 }
 
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
+module.exports = app;
