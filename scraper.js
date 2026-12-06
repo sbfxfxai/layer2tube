@@ -1,8 +1,17 @@
-const puppeteer = require('puppeteer-extra');
-const StealthPlugin = require('puppeteer-extra-plugin-stealth');
-const { SITES } = require('./sites');
+const isVercel = Boolean(process.env.VERCEL);
+let puppeteer;
+let chromium;
 
-puppeteer.use(StealthPlugin());
+if (isVercel) {
+  puppeteer = require('puppeteer-core');
+  chromium = require('@sparticuz/chromium');
+} else {
+  puppeteer = require('puppeteer-extra');
+  const StealthPlugin = require('puppeteer-extra-plugin-stealth');
+  puppeteer.use(StealthPlugin());
+}
+
+const { SITES } = require('./sites');
 
 let browserPromise = null;
 let browserCreatedAt = 0;
@@ -26,18 +35,25 @@ async function getBrowser() {
   if (!browserPromise) {
     browserCreatedAt = Date.now();
     searchCount = 0;
-    browserPromise = puppeteer
-      .launch({
-        headless: true,
-        args: [
-          '--no-sandbox',
-          '--disable-setuid-sandbox',
-          '--disable-dev-shm-usage',
-          '--disable-gpu',
-          '--no-first-run',
-        ],
-      })
-      .catch((err) => {
+    const launchOptions = isVercel
+      ? {
+          args: chromium.args,
+          defaultViewport: chromium.defaultViewport,
+          executablePath: await chromium.executablePath(),
+          headless: chromium.headless,
+        }
+      : {
+          headless: true,
+          args: [
+            '--no-sandbox',
+            '--disable-setuid-sandbox',
+            '--disable-dev-shm-usage',
+            '--disable-gpu',
+            '--no-first-run',
+          ],
+        };
+
+    browserPromise = puppeteer.launch(launchOptions).catch((err) => {
         browserPromise = null;
         throw err;
       });
