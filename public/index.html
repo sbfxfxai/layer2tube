@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Premiere — Decentralized &amp; Independent Video Search</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">▶</span>
+      <div>
+        <h1>Premiere</h1>
+        <p class="subtitle">12-Platform Independent Video Aggregator</p>
+      </div>
+    </div>
+
+    <form id="search-form" class="search-bar">
+      <input
+        id="search-input"
+        type="text"
+        placeholder="Search across Vimeo, Odysee, Rumble, Twitch, PeerTube..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit" id="search-btn">Search</button>
+    </form>
+
+    <button id="toggle-sites-btn" class="ghost-btn" type="button">
+      Sources (<span id="approved-count">0</span>/12)
+    </button>
+  </header>
+
+  <section id="sites-drawer" class="sites-drawer">
+    <div class="drawer-header">
+      <div>
+        <h2>Approved Search Sources</h2>
+        <p>Select which of the 12 platforms Puppeteer will query when you search.</p>
+      </div>
+      <div class="drawer-actions">
+        <button id="select-all-btn" class="small-btn" type="button">Approve All 12</button>
+        <button id="select-default-btn" class="small-btn" type="button">Recommended</button>
+      </div>
+    </div>
+    <div id="sites-grid" class="sites-grid"></div>
+  </section>
+
+  <main class="main-content">
+    <div id="status-bar" class="status-bar hidden"></div>
+    <div id="platform-tabs" class="platform-tabs hidden"></div>
+
+    <div id="empty-state" class="empty-state">
+      <h2>Your YouTube Alternative</h2>
+      <p>
+        Enter a search query above. Premiere dispatches your prompt simultaneously
+        across your approved platforms via Puppeteer, ranks the results, and builds
+        a unified <strong>Premiere Mix</strong>.
+      </p>
+    </div>
+
+    <div id="loading-state" class="loading-state hidden">
+      <div class="spinner"></div>
+      <p id="loading-text">Querying approved platforms with Puppeteer...</p>
+    </div>
+
+    <div id="results-grid" class="results-grid"></div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
