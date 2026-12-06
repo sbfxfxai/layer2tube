@@ -3,7 +3,6 @@ let puppeteer;
 let chromium;
 
 if (isVercel) {
-  puppeteer = require('puppeteer-core');
   chromium = require('@sparticuz/chromium');
 } else {
   puppeteer = require('puppeteer-extra');
@@ -35,6 +34,12 @@ async function getBrowser() {
   if (!browserPromise) {
     browserCreatedAt = Date.now();
     searchCount = 0;
+
+    if (isVercel && !puppeteer) {
+      const mod = await import('puppeteer-core');
+      puppeteer = mod.default || mod;
+    }
+
     const launchOptions = isVercel
       ? {
           args: chromium.args,
